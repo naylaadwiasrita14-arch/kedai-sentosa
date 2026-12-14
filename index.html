@@ -17,7 +17,7 @@
                 <i class="fa-solid fa-utensils text-2xl text-amber-300"></i>
                 <div>
                     <h1 class="font-bold text-lg leading-tight">KEDAI SENTOSA</h1>
-                    <p class="text-xs text-amber-200">Sistem Informasi Operasional & Penjualan</p>
+                    <p class="text-xs text-amber-200">Sistem Informasi Operasional & Keuangan</p>
                 </div>
             </div>
             <div class="flex space-x-1 sm:space-x-2 mt-2 sm:mt-0 overflow-x-auto">
@@ -29,7 +29,7 @@
                     <span id="badge-dapur" class="bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full hidden">0</span>
                 </button>
                 <button onclick="switchTab('rekap')" id="tab-rekap" class="tab-btn hover:bg-amber-600 px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition">
-                    <i class="fa-solid fa-chart-line"></i> <span>3. Rekap & Menu</span>
+                    <i class="fa-solid fa-chart-line"></i> <span>3. Rekap & Keuangan</span>
                 </button>
                 <button onclick="switchTab('stok')" id="tab-stok" class="tab-btn hover:bg-amber-600 px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition">
                     <i class="fa-solid fa-boxes-stacked"></i> <span>4. Stok Bahan Baku</span>
@@ -132,13 +132,45 @@
             <div id="kitchen-orders" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
-        <!-- ==================== TAB 3: REKAP PENJUALAN & MENU ANDALAN ==================== -->
+        <!-- ==================== TAB 3: REKAP PENJUALAN & TOTAL KEUANGAN ==================== -->
         <section id="view-rekap" class="view-section hidden space-y-6">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-                    <p class="text-xs font-semibold text-slate-500 uppercase">Total Omzet (Lunas)</p>
-                    <h3 id="kpi-omzet" class="text-2xl font-bold text-emerald-600 mt-1">Rp 0</h3>
+            
+            <!-- FITUR BARU: Ringkasan Total Keuangan Saat Ini -->
+            <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white p-6 rounded-2xl shadow-md">
+                <div class="flex flex-wrap justify-between items-center border-b border-slate-700 pb-4 mb-4">
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-amber-400 font-bold">Laporan Arus Kas Kedai Sentosa</span>
+                        <h2 class="text-xl font-bold mt-0.5"><i class="fa-solid fa-wallet mr-2 text-amber-400"></i>Total Keuangan Saat Ini</h2>
+                    </div>
+                    <button onclick="loadAllData()" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg transition">
+                        <i class="fa-solid fa-rotate mr-1"></i> Perbarui Saldo
+                    </button>
                 </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Saldo Bersih -->
+                    <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-xl">
+                        <p class="text-xs text-slate-400 font-semibold uppercase">Saldo Keuangan Bersih</p>
+                        <h3 id="fin-saldo" class="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1">Rp 0</h3>
+                        <p class="text-[11px] text-slate-400 mt-1">Total Pemasukan Lunas &minus; Total Pengeluaran</p>
+                    </div>
+                    <!-- Total Pemasukan -->
+                    <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-xl">
+                        <p class="text-xs text-slate-400 font-semibold uppercase">Total Pemasukan (Omzet Lunas)</p>
+                        <h3 id="fin-pemasukan" class="text-2xl font-bold text-emerald-400 mt-1">+ Rp 0</h3>
+                        <p id="fin-piutang" class="text-[11px] text-amber-300 mt-1">Piutang / Tertunda: Rp 0</p>
+                    </div>
+                    <!-- Total Pengeluaran -->
+                    <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-xl">
+                        <p class="text-xs text-slate-400 font-semibold uppercase">Total Pengeluaran (Belanja Bahan)</p>
+                        <h3 id="fin-pengeluaran" class="text-2xl font-bold text-rose-400 mt-1">- Rp 0</h3>
+                        <p id="fin-jumlah-belanja" class="text-[11px] text-slate-400 mt-1">Dari 0 kali pembelian bahan baku</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ringkasan KPI Operasional -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
                     <p class="text-xs font-semibold text-slate-500 uppercase">Jumlah Transaksi</p>
                     <h3 id="kpi-transaksi" class="text-2xl font-bold text-slate-800 mt-1">0</h3>
@@ -154,8 +186,9 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Riwayat Transaksi Penjualan -->
                 <div class="lg:col-span-2 bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-                    <h3 class="font-bold text-slate-800 mb-3">Rekap Data Transaksi Penjualan</h3>
+                    <h3 class="font-bold text-slate-800 mb-3">Rekap Data Transaksi Penjualan (Pemasukan)</h3>
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm text-left">
                             <thead class="bg-slate-50 text-slate-600 border-b">
@@ -173,6 +206,7 @@
                     </div>
                 </div>
 
+                <!-- Peringkat Menu Terlaris & Penentuan Menu Andalan -->
                 <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
                     <h3 class="font-bold text-slate-800 mb-1">Analisis Menu Terlaris</h3>
                     <p class="text-xs text-slate-500 mb-3">Tandai sebagai Menu Andalan untuk esok hari</p>
@@ -207,7 +241,7 @@
 
                 <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
                     <h3 class="font-bold text-slate-800 mb-1">Pembelian Bahan Baku</h3>
-                    <p class="text-xs text-slate-500 mb-4">Catat belanja ke Supplier/Pasar jika stok tidak cukup</p>
+                    <p class="text-xs text-slate-500 mb-4">Biaya belanja otomatis mengurangi Total Keuangan</p>
                     <form onsubmit="submitPembelianBahan(event)" class="space-y-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Bahan Baku</label>
@@ -247,11 +281,9 @@
 
     <script>
         // =========================================================================
-        // KONFIGURASI SUPABASE (API KEY ANDA SUDAH TERPASANG)
+        // KONFIGURASI SUPABASE
         // =========================================================================
         const SUPABASE_KEY = 'sb_publishable_kYnDcRAOXwx_e-glO5i_ow_mb8-3EYv';
-        
-        // Opsional: Anda juga bisa langsung mengganti '' di bawah dengan Project URL Anda
         const HARDCODED_URL = ''; 
         let SUPABASE_URL = HARDCODED_URL || localStorage.getItem('kedai_sentosa_supabase_url') || '';
 
@@ -291,7 +323,11 @@
         let bahanBaku = [];
         let pembelianBahan = [];
 
-        const formatRp = (angka) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+        const formatRp = (angka) => {
+            const isNegative = angka < 0;
+            const formatted = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(Math.abs(angka));
+            return isNegative ? '-' + formatted : formatted;
+        };
 
         function switchTab(tabName) {
             document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
@@ -314,11 +350,11 @@
                 supabaseClient.from('orders').select('*').order('created_at', { ascending: false }),
                 supabaseClient.from('order_items').select('*'),
                 supabaseClient.from('bahan_baku').select('*').order('id'),
-                supabaseClient.from('pembelian_bahan').select('*').order('created_at', { ascending: false }).limit(10)
+                supabaseClient.from('pembelian_bahan').select('*').order('created_at', { ascending: false })
             ]);
 
             if (resMenu.error) {
-                alert('Gagal terhubung ke Supabase: ' + resMenu.error.message + '\nPastikan Project URL benar dan tabel SQL sudah dijalankan.');
+                alert('Gagal terhubung ke Supabase: ' + resMenu.error.message);
                 return;
             }
 
@@ -514,16 +550,32 @@
             loadAllData();
         }
 
-        // ==================== LOGIKA TAB 3: REKAP PENJUALAN ====================
+        // ==================== LOGIKA TAB 3: REKAP & TOTAL KEUANGAN ====================
         function renderRekap() {
+            // 1. Perhitungan Total Keuangan Saat Ini
             const lunasOrders = orders.filter(o => o.status_pembayaran === 'Lunas');
-            const totalOmzet = lunasOrders.reduce((sum, o) => sum + Number(o.total_harga), 0);
-            const pesananTertunda = orders.filter(o => o.status_pembayaran === 'Tertunda' || o.status_dapur !== 'Selesai Disajikan').length;
+            const tertundaPayOrders = orders.filter(o => o.status_pembayaran === 'Tertunda');
 
-            document.getElementById('kpi-omzet').innerText = formatRp(totalOmzet);
+            const totalPemasukan = lunasOrders.reduce((sum, o) => sum + Number(o.total_harga), 0);
+            const totalPiutang = tertundaPayOrders.reduce((sum, o) => sum + Number(o.total_harga), 0);
+            const totalPengeluaran = pembelianBahan.reduce((sum, p) => sum + Number(p.total_biaya), 0);
+            const saldoBersih = totalPemasukan - totalPengeluaran;
+
+            const elSaldo = document.getElementById('fin-saldo');
+            elSaldo.innerText = formatRp(saldoBersih);
+            elSaldo.className = `text-2xl sm:text-3xl font-extrabold mt-1 ${saldoBersih >= 0 ? 'text-amber-400' : 'text-rose-400'}`;
+
+            document.getElementById('fin-pemasukan').innerText = '+ ' + formatRp(totalPemasukan);
+            document.getElementById('fin-piutang').innerText = `Belum dibayar (Tertunda): ${formatRp(totalPiutang)}`;
+            document.getElementById('fin-pengeluaran').innerText = '- ' + formatRp(totalPengeluaran);
+            document.getElementById('fin-jumlah-belanja').innerText = `Dari ${pembelianBahan.length} kali pembelian bahan baku`;
+
+            // 2. KPI Operasional
+            const pesananTertunda = orders.filter(o => o.status_pembayaran === 'Tertunda' || o.status_dapur !== 'Selesai Disajikan').length;
             document.getElementById('kpi-transaksi').innerText = orders.length + ' Transaksi';
             document.getElementById('kpi-tertunda').innerText = pesananTertunda + ' Pesanan';
 
+            // 3. Hitung Menu Terlaris
             const countMap = {};
             orderItems.forEach(item => {
                 countMap[item.menu_id] = (countMap[item.menu_id] || 0) + item.jumlah;
@@ -552,6 +604,7 @@
                 </div>
             `).join('');
 
+            // 4. Tabel Transaksi
             document.getElementById('table-transaksi').innerHTML = orders.map(o => `
                 <tr>
                     <td class="py-2.5 px-3 font-semibold">${o.kode_pesanan}</td>
@@ -607,13 +660,13 @@
 
             selectBeli.innerHTML = bahanBaku.map(b => `<option value="${b.id}">${b.nama_bahan} (Sisa: ${b.stok_saat_ini} ${b.satuan})</option>`).join('');
 
-            document.getElementById('riwayat-belanja').innerHTML = pembelianBahan.map(p => `
+            document.getElementById('riwayat-belanja').innerHTML = pembelianBahan.slice(0, 10).map(p => `
                 <div class="p-2 bg-slate-50 rounded border flex justify-between">
                     <div>
                         <p class="font-bold text-slate-700">${p.nama_bahan} (+${p.jumlah_beli})</p>
                         <p class="text-slate-400">${p.supplier}</p>
                     </div>
-                    <span class="font-semibold text-emerald-700">${formatRp(p.total_biaya)}</span>
+                    <span class="font-semibold text-rose-700">- ${formatRp(p.total_biaya)}</span>
                 </div>
             `).join('');
         }
@@ -648,7 +701,7 @@
             await supabaseClient.from('bahan_baku').update({ stok_saat_ini: stokTerbaru, updated_at: new Date() }).eq('id', bahanId);
 
             e.target.reset();
-            alert(`Pembelian ${targetBahan.nama_bahan} berhasil dicatat dan stok diperbarui!`);
+            alert(`Pembelian ${targetBahan.nama_bahan} berhasil dicatat, stok bertambah, dan saldo keuangan otomatis terpotong!`);
             loadAllData();
         }
 
