@@ -6,8 +6,6 @@
     <title>Sistem Informasi Kedai Sentosa</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    const SUPABASE_URL = 'https://TEMPEL_URL_PROJECT_ANDA_DISINI.supabase.co'; 
-    const SUPABASE_KEY = 'sb_publishable_kYnDcRAOXwx_e-glO5i_ow_mb8-3EYv';
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans">
@@ -40,11 +38,17 @@
         </div>
     </nav>
 
-    <!-- Alert jika SUPABASE_URL belum diisi -->
+    <!-- Panel Input Project URL Supabase -->
     <div id="config-warning" class="hidden max-w-7xl mx-auto mt-4 px-4">
-        <div class="bg-red-100 border-l-4 border-red-600 text-red-800 p-4 rounded shadow">
-            <p class="font-bold"><i class="fa-solid fa-triangle-exclamation"></i> Konfigurasi URL Supabase Diperlukan</p>
-            <p class="text-sm mt-1">Silakan buka file <code>index.html</code> dan ganti <code>ISI_DENGAN_PROJECT_URL_SUPABASE_ANDA</code> dengan URL Project dari dashboard Supabase Anda (Project Settings &rarr; API).</p>
+        <div class="bg-red-50 border-l-4 border-red-600 text-red-900 p-4 rounded-lg shadow">
+            <p class="font-bold text-sm"><i class="fa-solid fa-plug-circle-exclamation mr-1"></i> Hubungkan Project URL Supabase Anda</p>
+            <p class="text-xs mt-1 text-red-700">API Key sudah terpasang. Buka dashboard Supabase &rarr; <strong>Project Settings &rarr; Data API / API</strong>, salin <strong>Project URL</strong> (contoh: <code>https://xyz.supabase.co</code>), lalu tempel di bawah ini:</p>
+            <div class="mt-3 flex flex-col sm:flex-row gap-2">
+                <input type="url" id="input-supabase-url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="flex-1 border border-red-300 bg-white rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-red-600">
+                <button onclick="simpanUrlSupabase()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-lg text-sm transition">
+                    <i class="fa-solid fa-link mr-1"></i> Hubungkan Sekarang
+                </button>
+            </div>
         </div>
     </div>
 
@@ -52,18 +56,14 @@
 
         <!-- ==================== TAB 1: KASIR & PEMESANAN ==================== -->
         <section id="view-kasir" class="view-section grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Daftar Menu -->
             <div class="lg:col-span-2 bg-white p-5 rounded-xl shadow-sm border border-slate-200">
                 <div class="flex justify-between items-center mb-4">
                     <h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-book-open text-amber-600 mr-2"></i>Pilih Menu Pesanan</h2>
-                    <span class="text-xs bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-medium">Digitalisasi Pencatatan Kasir</span>
+                    <button onclick="resetUrlSupabase()" class="text-xs text-slate-400 hover:text-amber-700 underline">Ganti URL Supabase</button>
                 </div>
-                <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                    <!-- Menu dirender lewat JS -->
-                </div>
+                <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
             </div>
 
-            <!-- Keranjang & Pembayaran -->
             <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between">
                 <div>
                     <h2 class="text-lg font-bold text-slate-800 border-b pb-3 mb-4"><i class="fa-solid fa-receipt text-amber-600 mr-2"></i>Detail Pesanan & Pembayaran</h2>
@@ -101,7 +101,6 @@
                         </div>
                     </div>
 
-                    <!-- List Keranjang -->
                     <div class="border-t border-b py-3 my-3 max-h-60 overflow-y-auto" id="cart-items">
                         <p class="text-sm text-slate-400 text-center py-6">Belum ada menu yang dipilih</p>
                     </div>
@@ -130,14 +129,11 @@
                     <i class="fa-solid fa-rotate"></i> Segarkan Antrean
                 </button>
             </div>
-            <div id="kitchen-orders" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <!-- Kartu pesanan dapur dirender via JS -->
-            </div>
+            <div id="kitchen-orders" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
         <!-- ==================== TAB 3: REKAP PENJUALAN & MENU ANDALAN ==================== -->
         <section id="view-rekap" class="view-section hidden space-y-6">
-            <!-- Ringkasan KPI -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
                     <p class="text-xs font-semibold text-slate-500 uppercase">Total Omzet (Lunas)</p>
@@ -158,7 +154,6 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Riwayat Transaksi Penjualan -->
                 <div class="lg:col-span-2 bg-white p-5 rounded-xl shadow-sm border border-slate-200">
                     <h3 class="font-bold text-slate-800 mb-3">Rekap Data Transaksi Penjualan</h3>
                     <div class="overflow-x-auto">
@@ -173,20 +168,15 @@
                                     <th class="py-2.5 px-3">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody id="table-transaksi" class="divide-y">
-                                <!-- Data transaksi -->
-                            </tbody>
+                            <tbody id="table-transaksi" class="divide-y"></tbody>
                         </table>
                     </div>
                 </div>
 
-                <!-- Peringkat Menu Terlaris & Penentuan Menu Andalan -->
                 <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
                     <h3 class="font-bold text-slate-800 mb-1">Analisis Menu Terlaris</h3>
-                    <p class="text-xs text-slate-500 mb-3">Tandai sebagai Menu Andalan untuk esok hari (sesuai Flowchart)</p>
-                    <div id="list-menu-terlaris" class="space-y-2.5">
-                        <!-- List menu terlaris -->
-                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Tandai sebagai Menu Andalan untuk esok hari</p>
+                    <div id="list-menu-terlaris" class="space-y-2.5"></div>
                 </div>
             </div>
         </section>
@@ -194,13 +184,10 @@
         <!-- ==================== TAB 4: PEMANTAUAN & PEMBELIAN BAHAN BAKU ==================== -->
         <section id="view-stok" class="view-section hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Tabel Pemantauan Stok -->
                 <div class="lg:col-span-2 bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-                    <div class="flex justify-between items-center mb-4">
-                        <div>
-                            <h3 class="font-bold text-slate-800">Pemantauan & Pencatatan Stok Bahan Baku</h3>
-                            <p class="text-xs text-slate-500">Status otomatis mengecek apakah stok masih cukup atau perlu belanja ke pasar/supplier</p>
-                        </div>
+                    <div class="mb-4">
+                        <h3 class="font-bold text-slate-800">Pemantauan & Pencatatan Stok Bahan Baku</h3>
+                        <p class="text-xs text-slate-500">Status mengecek kecukupan stok untuk kebutuhan operasional</p>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm text-left">
@@ -213,14 +200,11 @@
                                     <th class="py-2.5 px-3">Pakai Stok</th>
                                 </tr>
                             </thead>
-                            <tbody id="table-stok" class="divide-y">
-                                <!-- Data stok bahan baku -->
-                            </tbody>
+                            <tbody id="table-stok" class="divide-y"></tbody>
                         </table>
                     </div>
                 </div>
 
-                <!-- Form Pembelian Bahan Baku ke Supplier/Pasar -->
                 <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
                     <h3 class="font-bold text-slate-800 mb-1">Pembelian Bahan Baku</h3>
                     <p class="text-xs text-slate-500 mb-4">Catat belanja ke Supplier/Pasar jika stok tidak cukup</p>
@@ -248,9 +232,7 @@
 
                     <div class="mt-6 pt-4 border-t">
                         <h4 class="text-xs font-bold text-slate-600 uppercase mb-2">Riwayat Belanja Terakhir</h4>
-                        <div id="riwayat-belanja" class="space-y-2 max-h-48 overflow-y-auto text-xs">
-                            <!-- Riwayat belanja -->
-                        </div>
+                        <div id="riwayat-belanja" class="space-y-2 max-h-48 overflow-y-auto text-xs"></div>
                     </div>
                 </div>
             </div>
@@ -265,16 +247,39 @@
 
     <script>
         // =========================================================================
-        // KONFIGURASI SUPABASE
+        // KONFIGURASI SUPABASE (API KEY ANDA SUDAH TERPASANG)
         // =========================================================================
-        // Ganti URL di bawah ini dengan Project URL dari Supabase Dashboard Anda
-        const SUPABASE_URL = 'ISI_DENGAN_PROJECT_URL_SUPABASE_ANDA'; 
         const SUPABASE_KEY = 'sb_publishable_kYnDcRAOXwx_e-glO5i_ow_mb8-3EYv';
+        
+        // Opsional: Anda juga bisa langsung mengganti '' di bawah dengan Project URL Anda
+        const HARDCODED_URL = ''; 
+        let SUPABASE_URL = HARDCODED_URL || localStorage.getItem('kedai_sentosa_supabase_url') || '';
 
         let supabaseClient = null;
-        if (SUPABASE_URL.startsWith('http')) {
-            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        } else {
+
+        function initSupabase() {
+            if (SUPABASE_URL && SUPABASE_URL.startsWith('http')) {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_KEY);
+                document.getElementById('config-warning').classList.add('hidden');
+                loadAllData();
+            } else {
+                document.getElementById('config-warning').classList.remove('hidden');
+            }
+        }
+
+        function simpanUrlSupabase() {
+            const urlInput = document.getElementById('input-supabase-url').value.trim();
+            if (!urlInput.startsWith('https://') || !urlInput.includes('supabase.co')) {
+                return alert('URL tidak valid! Pastikan formatnya seperti: https://abcdefgh.supabase.co');
+            }
+            localStorage.setItem('kedai_sentosa_supabase_url', urlInput);
+            SUPABASE_URL = urlInput;
+            initSupabase();
+        }
+
+        function resetUrlSupabase() {
+            localStorage.removeItem('kedai_sentosa_supabase_url');
+            SUPABASE_URL = '';
             document.getElementById('config-warning').classList.remove('hidden');
         }
 
@@ -286,10 +291,8 @@
         let bahanBaku = [];
         let pembelianBahan = [];
 
-        // Format Rupiah
         const formatRp = (angka) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
 
-        // Navigasi Tab
         function switchTab(tabName) {
             document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
@@ -303,7 +306,6 @@
             activeBtn.classList.remove('hover:bg-amber-600');
         }
 
-        // Load Semua Data dari Supabase
         async function loadAllData() {
             if (!supabaseClient) return;
 
@@ -314,6 +316,11 @@
                 supabaseClient.from('bahan_baku').select('*').order('id'),
                 supabaseClient.from('pembelian_bahan').select('*').order('created_at', { ascending: false }).limit(10)
             ]);
+
+            if (resMenu.error) {
+                alert('Gagal terhubung ke Supabase: ' + resMenu.error.message + '\nPastikan Project URL benar dan tabel SQL sudah dijalankan.');
+                return;
+            }
 
             if (resMenu.data) menus = resMenu.data;
             if (resOrders.data) orders = resOrders.data;
@@ -330,6 +337,10 @@
         // ==================== LOGIKA TAB 1: KASIR ====================
         function renderMenus() {
             const grid = document.getElementById('menu-grid');
+            if (menus.length === 0) {
+                grid.innerHTML = '<p class="col-span-full text-sm text-slate-400 text-center py-6">Tabel menus kosong. Pastikan Anda sudah menjalankan query SQL di Supabase.</p>';
+                return;
+            }
             grid.innerHTML = menus.map(m => `
                 <div onclick="addToCart(${m.id})" class="cursor-pointer border border-slate-200 hover:border-amber-500 hover:bg-amber-50/50 rounded-xl p-3.5 transition flex flex-col justify-between relative">
                     ${m.is_andalan ? '<span class="absolute top-2 right-2 bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full"><i class="fa-solid fa-star"></i> Andalan</span>' : ''}
@@ -395,7 +406,7 @@
         }
 
         async function submitOrder() {
-            if (!supabaseClient) return alert('Isi SUPABASE_URL terlebih dahulu!');
+            if (!supabaseClient) return alert('Masukkan Project URL Supabase pada kotak merah di atas terlebih dahulu!');
             if (cart.length === 0) return alert('Pilih minimal 1 menu pesanan!');
 
             const btn = document.getElementById('btn-submit-order');
@@ -409,7 +420,6 @@
             const totalHarga = cart.reduce((sum, item) => sum + (item.harga * item.jumlah), 0);
             const kodePesanan = 'KS-' + Math.floor(1000 + Math.random() * 9000);
 
-            // 1. Insert ke tabel orders
             const { data: newOrder, error } = await supabaseClient.from('orders').insert([{
                 kode_pesanan: kodePesanan,
                 nama_pelanggan: namaPelanggan,
@@ -423,10 +433,10 @@
             if (error) {
                 alert('Gagal menyimpan pesanan: ' + error.message);
                 btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Catat Transaksi & Teruskan ke Dapur';
                 return;
             }
 
-            // 2. Insert ke tabel order_items
             const itemsPayload = cart.map(c => ({
                 order_id: newOrder.id,
                 menu_id: c.menu_id,
@@ -437,7 +447,6 @@
             }));
             await supabaseClient.from('order_items').insert(itemsPayload);
 
-            // Reset Form
             cart = [];
             document.getElementById('nama-pelanggan').value = '';
             renderCart();
@@ -507,7 +516,6 @@
 
         // ==================== LOGIKA TAB 3: REKAP PENJUALAN ====================
         function renderRekap() {
-            // 1. KPI
             const lunasOrders = orders.filter(o => o.status_pembayaran === 'Lunas');
             const totalOmzet = lunasOrders.reduce((sum, o) => sum + Number(o.total_harga), 0);
             const pesananTertunda = orders.filter(o => o.status_pembayaran === 'Tertunda' || o.status_dapur !== 'Selesai Disajikan').length;
@@ -516,7 +524,6 @@
             document.getElementById('kpi-transaksi').innerText = orders.length + ' Transaksi';
             document.getElementById('kpi-tertunda').innerText = pesananTertunda + ' Pesanan';
 
-            // 2. Hitung Menu Terlaris
             const countMap = {};
             orderItems.forEach(item => {
                 countMap[item.menu_id] = (countMap[item.menu_id] || 0) + item.jumlah;
@@ -533,7 +540,6 @@
                 document.getElementById('kpi-terlaris').innerText = 'Belum ada data';
             }
 
-            // Render List Menu Terlaris & Toggle Andalan
             document.getElementById('list-menu-terlaris').innerHTML = sortedMenus.map((m, idx) => `
                 <div class="flex justify-between items-center p-2.5 rounded-lg border ${m.is_andalan ? 'bg-amber-50 border-amber-300' : 'bg-slate-50'}">
                     <div>
@@ -546,7 +552,6 @@
                 </div>
             `).join('');
 
-            // 3. Render Tabel Transaksi
             document.getElementById('table-transaksi').innerHTML = orders.map(o => `
                 <tr>
                     <td class="py-2.5 px-3 font-semibold">${o.kode_pesanan}</td>
@@ -622,6 +627,7 @@
 
         async function submitPembelianBahan(e) {
             e.preventDefault();
+            if (!supabaseClient) return alert('Hubungkan Project URL Supabase terlebih dahulu!');
             const bahanId = Number(document.getElementById('select-bahan-beli').value);
             const jumlahBeli = Number(document.getElementById('jumlah-beli').value);
             const biayaBeli = Number(document.getElementById('biaya-beli').value);
@@ -630,7 +636,6 @@
             const targetBahan = bahanBaku.find(b => b.id === bahanId);
             if (!targetBahan) return;
 
-            // 1. Catat riwayat pembelian
             await supabaseClient.from('pembelian_bahan').insert([{
                 bahan_id: bahanId,
                 nama_bahan: targetBahan.nama_bahan,
@@ -639,7 +644,6 @@
                 supplier: supplier
             }]);
 
-            // 2. Update stok bahan baku
             const stokTerbaru = Number(targetBahan.stok_saat_ini) + jumlahBeli;
             await supabaseClient.from('bahan_baku').update({ stok_saat_ini: stokTerbaru, updated_at: new Date() }).eq('id', bahanId);
 
@@ -648,8 +652,8 @@
             loadAllData();
         }
 
-        // Jalankan saat halaman dibuka
-        loadAllData();
+        // Inisialisasi saat halaman dibuka
+        initSupabase();
     </script>
 </body>
 </html>
