@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi Kedai Sentosa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans">
+
+    <!-- Navbar -->
+    <nav class="bg-amber-700 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <i class="fa-solid fa-utensils text-2xl text-amber-300"></i>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">KEDAI SENTOSA</h1>
+                    <p class="text-xs text-amber-200">Sistem Informasi Operasional & Penjualan</p>
+                </div>
+            </div>
+            <div class="flex space-x-1 sm:space-x-2 mt-2 sm:mt-0 overflow-x-auto">
+                <button onclick="switchTab('kasir')" id="tab-kasir" class="tab-btn bg-amber-900 px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition">
+                    <i class="fa-solid fa-cash-register"></i> <span>1. Kasir & Order</span>
+                </button>
+                <button onclick="switchTab('dapur')" id="tab-dapur" class="tab-btn hover:bg-amber-600 px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition">
+                    <i class="fa-solid fa-fire-burner"></i> <span>2. Dapur</span>
+                    <span id="badge-dapur" class="bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full hidden">0</span>
+                </button>
+                <button onclick="switchTab('rekap')" id="tab-rekap" class="tab-btn hover:bg-amber-600 px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition">
+                    <i class="fa-solid fa-chart-line"></i> <span>3. Rekap & Menu</span>
+                </button>
+                <button onclick="switchTab('stok')" id="tab-stok" class="tab-btn hover:bg-amber-600 px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition">
+                    <i class="fa-solid fa-boxes-stacked"></i> <span>4. Stok Bahan Baku</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Alert jika SUPABASE_URL belum diisi -->
+    <div id="config-warning" class="hidden max-w-7xl mx-auto mt-4 px-4">
+        <div class="bg-red-100 border-l-4 border-red-600 text-red-800 p-4 rounded shadow">
+            <p class="font-bold"><i class="fa-solid fa-triangle-exclamation"></i> Konfigurasi URL Supabase Diperlukan</p>
+            <p class="text-sm mt-1">Silakan buka file <code>index.html</code> dan ganti <code>ISI_DENGAN_PROJECT_URL_SUPABASE_ANDA</code> dengan URL Project dari dashboard Supabase Anda (Project Settings &rarr; API).</p>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto p-4 pb-20">
+
+        <!-- ==================== TAB 1: KASIR & PEMESANAN ==================== -->
+        <section id="view-kasir" class="view-section grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Daftar Menu -->
+            <div class="lg:col-span-2 bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-book-open text-amber-600 mr-2"></i>Pilih Menu Pesanan</h2>
+                    <span class="text-xs bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-medium">Digitalisasi Pencatatan Kasir</span>
+                </div>
+                <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                    <!-- Menu dirender lewat JS -->
+                </div>
+            </div>
+
+            <!-- Keranjang & Pembayaran -->
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800 border-b pb-3 mb-4"><i class="fa-solid fa-receipt text-amber-600 mr-2"></i>Detail Pesanan & Pembayaran</h2>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Pelanggan / No. Meja</label>
+                            <input type="text" id="nama-pelanggan" placeholder="Contoh: Meja 4 / Budi" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-amber-600">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Pemesanan</label>
+                                <select id="jenis-pesanan" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm">
+                                    <option value="Dine-in">Dine-in</option>
+                                    <option value="Take Away">Take Away</option>
+                                    <option value="GoFood">GoFood</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Metode Pembayaran</label>
+                                <select id="metode-pembayaran" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm">
+                                    <option value="Tunai">Tunai</option>
+                                    <option value="QRIS">QRIS</option>
+                                    <option value="GoPay">GoPay / GoFood</option>
+                                    <option value="Transfer">Transfer Bank</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Status Pembayaran</label>
+                            <select id="status-pembayaran" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm">
+                                <option value="Lunas">Lunas (Langsung Bayar)</option>
+                                <option value="Tertunda">Tertunda (Bayar Nanti)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- List Keranjang -->
+                    <div class="border-t border-b py-3 my-3 max-h-60 overflow-y-auto" id="cart-items">
+                        <p class="text-sm text-slate-400 text-center py-6">Belum ada menu yang dipilih</p>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center text-lg font-bold mb-4">
+                        <span>Total Tagihan:</span>
+                        <span id="cart-total" class="text-amber-700">Rp 0</span>
+                    </div>
+                    <button onclick="submitOrder()" id="btn-submit-order" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 rounded-lg shadow transition flex justify-center items-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i> Catat Transaksi & Teruskan ke Dapur
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: DAPUR & PENYAJIAN ==================== -->
+        <section id="view-dapur" class="view-section hidden">
+            <div class="flex flex-wrap justify-between items-center mb-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800">Antrean Pesanan Dapur</h2>
+                    <p class="text-sm text-slate-500">Alur: Pesanan Diterima &rarr; Disiapkan Dapur &rarr; Disajikan ke Pelanggan</p>
+                </div>
+                <button onclick="loadAllData()" class="bg-white border border-slate-300 px-3 py-1.5 rounded-lg text-sm hover:bg-slate-50">
+                    <i class="fa-solid fa-rotate"></i> Segarkan Antrean
+                </button>
+            </div>
+            <div id="kitchen-orders" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Kartu pesanan dapur dirender via JS -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: REKAP PENJUALAN & MENU ANDALAN ==================== -->
+        <section id="view-rekap" class="view-section hidden space-y-6">
+            <!-- Ringkasan KPI -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <p class="text-xs font-semibold text-slate-500 uppercase">Total Omzet (Lunas)</p>
+                    <h3 id="kpi-omzet" class="text-2xl font-bold text-emerald-600 mt-1">Rp 0</h3>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <p class="text-xs font-semibold text-slate-500 uppercase">Jumlah Transaksi</p>
+                    <h3 id="kpi-transaksi" class="text-2xl font-bold text-slate-800 mt-1">0</h3>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <p class="text-xs font-semibold text-slate-500 uppercase">Menu Paling Banyak Dipesan</p>
+                    <h3 id="kpi-terlaris" class="text-lg font-bold text-amber-600 mt-1">-</h3>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <p class="text-xs font-semibold text-slate-500 uppercase">Pesanan Masih Tertunda</p>
+                    <h3 id="kpi-tertunda" class="text-2xl font-bold text-red-600 mt-1">0</h3>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Riwayat Transaksi Penjualan -->
+                <div class="lg:col-span-2 bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-slate-800 mb-3">Rekap Data Transaksi Penjualan</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-600 border-b">
+                                <tr>
+                                    <th class="py-2.5 px-3">Kode</th>
+                                    <th class="py-2.5 px-3">Pelanggan</th>
+                                    <th class="py-2.5 px-3">Layanan & Bayar</th>
+                                    <th class="py-2.5 px-3">Total</th>
+                                    <th class="py-2.5 px-3">Status</th>
+                                    <th class="py-2.5 px-3">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-transaksi" class="divide-y">
+                                <!-- Data transaksi -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Peringkat Menu Terlaris & Penentuan Menu Andalan -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-slate-800 mb-1">Analisis Menu Terlaris</h3>
+                    <p class="text-xs text-slate-500 mb-3">Tandai sebagai Menu Andalan untuk esok hari (sesuai Flowchart)</p>
+                    <div id="list-menu-terlaris" class="space-y-2.5">
+                        <!-- List menu terlaris -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: PEMANTAUAN & PEMBELIAN BAHAN BAKU ==================== -->
+        <section id="view-stok" class="view-section hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Tabel Pemantauan Stok -->
+                <div class="lg:col-span-2 bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-800">Pemantauan & Pencatatan Stok Bahan Baku</h3>
+                            <p class="text-xs text-slate-500">Status otomatis mengecek apakah stok masih cukup atau perlu belanja ke pasar/supplier</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-600 border-b">
+                                <tr>
+                                    <th class="py-2.5 px-3">Nama Bahan</th>
+                                    <th class="py-2.5 px-3">Stok Saat Ini</th>
+                                    <th class="py-2.5 px-3">Batas Min.</th>
+                                    <th class="py-2.5 px-3">Status Kecukupan</th>
+                                    <th class="py-2.5 px-3">Pakai Stok</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-stok" class="divide-y">
+                                <!-- Data stok bahan baku -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Form Pembelian Bahan Baku ke Supplier/Pasar -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-slate-800 mb-1">Pembelian Bahan Baku</h3>
+                    <p class="text-xs text-slate-500 mb-4">Catat belanja ke Supplier/Pasar jika stok tidak cukup</p>
+                    <form onsubmit="submitPembelianBahan(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Bahan Baku</label>
+                            <select id="select-bahan-beli" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah Pembelian</label>
+                            <input type="number" step="0.1" id="jumlah-beli" required placeholder="Contoh: 10" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Total Biaya Belanja (Rp)</label>
+                            <input type="number" id="biaya-beli" required placeholder="Contoh: 150000" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Supplier / Pasar</label>
+                            <input type="text" id="supplier-beli" value="Pasar / Supplier Utama" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg text-sm transition">
+                            <i class="fa-solid fa-cart-plus mr-1"></i> Simpan Pembelian & Tambah Stok
+                        </button>
+                    </form>
+
+                    <div class="mt-6 pt-4 border-t">
+                        <h4 class="text-xs font-bold text-slate-600 uppercase mb-2">Riwayat Belanja Terakhir</h4>
+                        <div id="riwayat-belanja" class="space-y-2 max-h-48 overflow-y-auto text-xs">
+                            <!-- Riwayat belanja -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Kelompok 8 -->
+    <footer class="bg-slate-800 text-slate-300 text-xs py-4 text-center fixed bottom-0 w-full">
+        <p>Tugas 2 Sistem Informasi &bull; <strong>Kelompok 8</strong>: Jovin, Kezia Kinda Putri F, Ninda Aliska Pilawa, Nayla Dwi Asrita W.P</p>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // KONFIGURASI SUPABASE
+        // =========================================================================
+        // Ganti URL di bawah ini dengan Project URL dari Supabase Dashboard Anda
+        const SUPABASE_URL = 'ISI_DENGAN_PROJECT_URL_SUPABASE_ANDA'; 
+        const SUPABASE_KEY = 'sb_publishable_kYnDcRAOXwx_e-glO5i_ow_mb8-3EYv';
+
+        let supabaseClient = null;
+        if (SUPABASE_URL.startsWith('http')) {
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        } else {
+            document.getElementById('config-warning').classList.remove('hidden');
+        }
+
+        // State Aplikasi
+        let menus = [];
+        let cart = [];
+        let orders = [];
+        let orderItems = [];
+        let bahanBaku = [];
+        let pembelianBahan = [];
+
+        // Format Rupiah
+        const formatRp = (angka) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+
+        // Navigasi Tab
+        function switchTab(tabName) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-900');
+                btn.classList.add('hover:bg-amber-600');
+            });
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add('bg-amber-900');
+            activeBtn.classList.remove('hover:bg-amber-600');
+        }
+
+        // Load Semua Data dari Supabase
+        async function loadAllData() {
+            if (!supabaseClient) return;
+
+            const [resMenu, resOrders, resItems, resBahan, resBeli] = await Promise.all([
+                supabaseClient.from('menus').select('*').order('id'),
+                supabaseClient.from('orders').select('*').order('created_at', { ascending: false }),
+                supabaseClient.from('order_items').select('*'),
+                supabaseClient.from('bahan_baku').select('*').order('id'),
+                supabaseClient.from('pembelian_bahan').select('*').order('created_at', { ascending: false }).limit(10)
+            ]);
+
+            if (resMenu.data) menus = resMenu.data;
+            if (resOrders.data) orders = resOrders.data;
+            if (resItems.data) orderItems = resItems.data;
+            if (resBahan.data) bahanBaku = resBahan.data;
+            if (resBeli.data) pembelianBahan = resBeli.data;
+
+            renderMenus();
+            renderKitchen();
+            renderRekap();
+            renderStok();
+        }
+
+        // ==================== LOGIKA TAB 1: KASIR ====================
+        function renderMenus() {
+            const grid = document.getElementById('menu-grid');
+            grid.innerHTML = menus.map(m => `
+                <div onclick="addToCart(${m.id})" class="cursor-pointer border border-slate-200 hover:border-amber-500 hover:bg-amber-50/50 rounded-xl p-3.5 transition flex flex-col justify-between relative">
+                    ${m.is_andalan ? '<span class="absolute top-2 right-2 bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full"><i class="fa-solid fa-star"></i> Andalan</span>' : ''}
+                    <div>
+                        <span class="text-[11px] font-semibold text-slate-400 uppercase">${m.kategori}</span>
+                        <h3 class="font-bold text-slate-800 text-sm mt-0.5">${m.nama_menu}</h3>
+                    </div>
+                    <div class="mt-3 flex justify-between items-center">
+                        <span class="font-bold text-amber-700 text-sm">${formatRp(m.harga)}</span>
+                        <span class="bg-amber-100 text-amber-800 w-7 h-7 rounded-lg flex items-center justify-center text-xs"><i class="fa-solid fa-plus"></i></span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(menuId) {
+            const menu = menus.find(m => m.id === menuId);
+            const existing = cart.find(c => c.menu_id === menuId);
+            if (existing) {
+                existing.jumlah += 1;
+            } else {
+                cart.push({ menu_id: menu.id, nama_menu: menu.nama_menu, harga: Number(menu.harga), jumlah: 1 });
+            }
+            renderCart();
+        }
+
+        function updateQty(menuId, delta) {
+            const idx = cart.findIndex(c => c.menu_id === menuId);
+            if (idx > -1) {
+                cart[idx].jumlah += delta;
+                if (cart[idx].jumlah <= 0) cart.splice(idx, 1);
+            }
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">Belum ada menu yang dipilih</p>';
+                document.getElementById('cart-total').innerText = 'Rp 0';
+                return;
+            }
+
+            let total = 0;
+            container.innerHTML = cart.map(item => {
+                const sub = item.harga * item.jumlah;
+                total += sub;
+                return `
+                    <div class="flex justify-between items-center py-2 border-b last:border-0 text-sm">
+                        <div class="flex-1">
+                            <p class="font-semibold text-slate-800">${item.nama_menu}</p>
+                            <p class="text-xs text-slate-500">${formatRp(item.harga)} x ${item.jumlah}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="updateQty(${item.menu_id}, -1)" class="w-6 h-6 bg-slate-200 rounded text-xs font-bold">-</button>
+                            <span class="w-4 text-center font-semibold">${item.jumlah}</span>
+                            <button onclick="updateQty(${item.menu_id}, 1)" class="w-6 h-6 bg-amber-200 text-amber-900 rounded text-xs font-bold">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('cart-total').innerText = formatRp(total);
+        }
+
+        async function submitOrder() {
+            if (!supabaseClient) return alert('Isi SUPABASE_URL terlebih dahulu!');
+            if (cart.length === 0) return alert('Pilih minimal 1 menu pesanan!');
+
+            const btn = document.getElementById('btn-submit-order');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+
+            const namaPelanggan = document.getElementById('nama-pelanggan').value.trim() || 'Pelanggan Umum';
+            const jenisPesanan = document.getElementById('jenis-pesanan').value;
+            const metodePembayaran = document.getElementById('metode-pembayaran').value;
+            const statusPembayaran = document.getElementById('status-pembayaran').value;
+            const totalHarga = cart.reduce((sum, item) => sum + (item.harga * item.jumlah), 0);
+            const kodePesanan = 'KS-' + Math.floor(1000 + Math.random() * 9000);
+
+            // 1. Insert ke tabel orders
+            const { data: newOrder, error } = await supabaseClient.from('orders').insert([{
+                kode_pesanan: kodePesanan,
+                nama_pelanggan: namaPelanggan,
+                jenis_pesanan: jenisPesanan,
+                metode_pembayaran: metodePembayaran,
+                status_pembayaran: statusPembayaran,
+                status_dapur: 'Menunggu Dapur',
+                total_harga: totalHarga
+            }]).select().single();
+
+            if (error) {
+                alert('Gagal menyimpan pesanan: ' + error.message);
+                btn.disabled = false;
+                return;
+            }
+
+            // 2. Insert ke tabel order_items
+            const itemsPayload = cart.map(c => ({
+                order_id: newOrder.id,
+                menu_id: c.menu_id,
+                nama_menu: c.nama_menu,
+                jumlah: c.jumlah,
+                harga_satuan: c.harga,
+                subtotal: c.harga * c.jumlah
+            }));
+            await supabaseClient.from('order_items').insert(itemsPayload);
+
+            // Reset Form
+            cart = [];
+            document.getElementById('nama-pelanggan').value = '';
+            renderCart();
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Catat Transaksi & Teruskan ke Dapur';
+            
+            alert(`Pesanan ${kodePesanan} berhasil dicatat dan diteruskan ke Dapur!`);
+            loadAllData();
+        }
+
+        // ==================== LOGIKA TAB 2: DAPUR ====================
+        function renderKitchen() {
+            const activeOrders = orders.filter(o => o.status_dapur !== 'Selesai Disajikan');
+            const badge = document.getElementById('badge-dapur');
+            if (activeOrders.length > 0) {
+                badge.innerText = activeOrders.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            const container = document.getElementById('kitchen-orders');
+            if (activeOrders.length === 0) {
+                container.innerHTML = '<div class="col-span-full bg-white p-8 rounded-xl text-center text-slate-400 border">Semua pesanan sudah selesai disajikan!</div>';
+                return;
+            }
+
+            container.innerHTML = activeOrders.map(o => {
+                const items = orderItems.filter(i => i.order_id === o.id);
+                const isCooking = o.status_dapur === 'Sedang Disiapkan';
+                return `
+                    <div class="bg-white rounded-xl shadow-sm border-t-4 ${isCooking ? 'border-amber-500' : 'border-red-500'} p-4 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start border-b pb-2 mb-3">
+                                <div>
+                                    <span class="font-bold text-base text-slate-800">${o.kode_pesanan}</span>
+                                    <p class="text-xs text-slate-500">${o.nama_pelanggan} &bull; <strong>${o.jenis_pesanan}</strong></p>
+                                </div>
+                                <span class="text-xs px-2 py-1 rounded-full font-semibold ${isCooking ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800'}">
+                                    ${o.status_dapur}
+                                </span>
+                            </div>
+                            <ul class="space-y-1.5 mb-4 text-sm">
+                                ${items.map(i => `<li class="flex justify-between"><span>${i.nama_menu}</span><span class="font-bold">x${i.jumlah}</span></li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="pt-2 border-t flex gap-2">
+                            ${!isCooking ? `
+                                <button onclick="updateKitchenStatus(${o.id}, 'Sedang Disiapkan')" class="w-full bg-amber-500 hover:bg-amber-600 text-white py-2 rounded-lg text-xs font-bold">
+                                    <i class="fa-solid fa-fire mr-1"></i> Mulai Siapkan
+                                </button>
+                            ` : `
+                                <button onclick="updateKitchenStatus(${o.id}, 'Selesai Disajikan')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg text-xs font-bold">
+                                    <i class="fa-solid fa-check-double mr-1"></i> Selesai & Sajikan
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function updateKitchenStatus(orderId, newStatus) {
+            await supabaseClient.from('orders').update({ status_dapur: newStatus }).eq('id', orderId);
+            loadAllData();
+        }
+
+        // ==================== LOGIKA TAB 3: REKAP PENJUALAN ====================
+        function renderRekap() {
+            // 1. KPI
+            const lunasOrders = orders.filter(o => o.status_pembayaran === 'Lunas');
+            const totalOmzet = lunasOrders.reduce((sum, o) => sum + Number(o.total_harga), 0);
+            const pesananTertunda = orders.filter(o => o.status_pembayaran === 'Tertunda' || o.status_dapur !== 'Selesai Disajikan').length;
+
+            document.getElementById('kpi-omzet').innerText = formatRp(totalOmzet);
+            document.getElementById('kpi-transaksi').innerText = orders.length + ' Transaksi';
+            document.getElementById('kpi-tertunda').innerText = pesananTertunda + ' Pesanan';
+
+            // 2. Hitung Menu Terlaris
+            const countMap = {};
+            orderItems.forEach(item => {
+                countMap[item.menu_id] = (countMap[item.menu_id] || 0) + item.jumlah;
+            });
+
+            const sortedMenus = menus.map(m => ({
+                ...m,
+                total_terjual: countMap[m.id] || 0
+            })).sort((a, b) => b.total_terjual - a.total_terjual);
+
+            if (sortedMenus.length > 0 && sortedMenus[0].total_terjual > 0) {
+                document.getElementById('kpi-terlaris').innerText = `${sortedMenus[0].nama_menu} (${sortedMenus[0].total_terjual} porsi)`;
+            } else {
+                document.getElementById('kpi-terlaris').innerText = 'Belum ada data';
+            }
+
+            // Render List Menu Terlaris & Toggle Andalan
+            document.getElementById('list-menu-terlaris').innerHTML = sortedMenus.map((m, idx) => `
+                <div class="flex justify-between items-center p-2.5 rounded-lg border ${m.is_andalan ? 'bg-amber-50 border-amber-300' : 'bg-slate-50'}">
+                    <div>
+                        <p class="text-sm font-bold text-slate-800">#${idx + 1} ${m.nama_menu}</p>
+                        <p class="text-xs text-slate-500">Terjual: <strong>${m.total_terjual}</strong> porsi</p>
+                    </div>
+                    <button onclick="toggleMenuAndalan(${m.id}, ${!m.is_andalan})" class="text-xs px-2.5 py-1 rounded font-semibold ${m.is_andalan ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700'}">
+                        ${m.is_andalan ? '<i class="fa-solid fa-star"></i> Andalan' : 'Jadikan Andalan'}
+                    </button>
+                </div>
+            `).join('');
+
+            // 3. Render Tabel Transaksi
+            document.getElementById('table-transaksi').innerHTML = orders.map(o => `
+                <tr>
+                    <td class="py-2.5 px-3 font-semibold">${o.kode_pesanan}</td>
+                    <td class="py-2.5 px-3">${o.nama_pelanggan}</td>
+                    <td class="py-2.5 px-3 text-xs">${o.jenis_pesanan} &bull; ${o.metode_pembayaran}</td>
+                    <td class="py-2.5 px-3 font-bold">${formatRp(o.total_harga)}</td>
+                    <td class="py-2.5 px-3">
+                        <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${o.status_pembayaran === 'Lunas' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
+                            ${o.status_pembayaran}
+                        </span>
+                        <span class="block text-[11px] text-slate-400 mt-0.5">${o.status_dapur}</span>
+                    </td>
+                    <td class="py-2.5 px-3">
+                        ${o.status_pembayaran === 'Tertunda' ? `<button onclick="lunasiPesanan(${o.id})" class="text-xs bg-emerald-600 text-white px-2 py-1 rounded">Lunasi</button>` : '-'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function toggleMenuAndalan(menuId, status) {
+            await supabaseClient.from('menus').update({ is_andalan: status }).eq('id', menuId);
+            loadAllData();
+        }
+
+        async function lunasiPesanan(orderId) {
+            await supabaseClient.from('orders').update({ status_pembayaran: 'Lunas' }).eq('id', orderId);
+            loadAllData();
+        }
+
+        // ==================== LOGIKA TAB 4: STOK BAHAN BAKU ====================
+        function renderStok() {
+            const tbody = document.getElementById('table-stok');
+            const selectBeli = document.getElementById('select-bahan-beli');
+
+            tbody.innerHTML = bahanBaku.map(b => {
+                const isCukup = Number(b.stok_saat_ini) >= Number(b.batas_minimum);
+                return `
+                    <tr>
+                        <td class="py-2.5 px-3 font-semibold">${b.nama_bahan}</td>
+                        <td class="py-2.5 px-3 font-bold">${b.stok_saat_ini} ${b.satuan}</td>
+                        <td class="py-2.5 px-3 text-slate-500">${b.batas_minimum} ${b.satuan}</td>
+                        <td class="py-2.5 px-3">
+                            ${isCukup 
+                                ? '<span class="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-1 rounded-full font-semibold"><i class="fa-solid fa-check"></i> Cukup</span>' 
+                                : '<span class="bg-red-100 text-red-800 text-xs px-2.5 py-1 rounded-full font-semibold"><i class="fa-solid fa-triangle-exclamation"></i> Tidak Cukup (Beli!)</span>'}
+                        </td>
+                        <td class="py-2.5 px-3">
+                            <button onclick="kurangiStok(${b.id}, ${b.stok_saat_ini})" class="text-xs bg-slate-200 hover:bg-slate-300 px-2 py-1 rounded font-semibold">-1 ${b.satuan}</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            selectBeli.innerHTML = bahanBaku.map(b => `<option value="${b.id}">${b.nama_bahan} (Sisa: ${b.stok_saat_ini} ${b.satuan})</option>`).join('');
+
+            document.getElementById('riwayat-belanja').innerHTML = pembelianBahan.map(p => `
+                <div class="p-2 bg-slate-50 rounded border flex justify-between">
+                    <div>
+                        <p class="font-bold text-slate-700">${p.nama_bahan} (+${p.jumlah_beli})</p>
+                        <p class="text-slate-400">${p.supplier}</p>
+                    </div>
+                    <span class="font-semibold text-emerald-700">${formatRp(p.total_biaya)}</span>
+                </div>
+            `).join('');
+        }
+
+        async function kurangiStok(bahanId, stokSekarang) {
+            if (stokSekarang <= 0) return;
+            const stokBaru = Math.max(0, Number(stokSekarang) - 1);
+            await supabaseClient.from('bahan_baku').update({ stok_saat_ini: stokBaru, updated_at: new Date() }).eq('id', bahanId);
+            loadAllData();
+        }
+
+        async function submitPembelianBahan(e) {
+            e.preventDefault();
+            const bahanId = Number(document.getElementById('select-bahan-beli').value);
+            const jumlahBeli = Number(document.getElementById('jumlah-beli').value);
+            const biayaBeli = Number(document.getElementById('biaya-beli').value);
+            const supplier = document.getElementById('supplier-beli').value;
+
+            const targetBahan = bahanBaku.find(b => b.id === bahanId);
+            if (!targetBahan) return;
+
+            // 1. Catat riwayat pembelian
+            await supabaseClient.from('pembelian_bahan').insert([{
+                bahan_id: bahanId,
+                nama_bahan: targetBahan.nama_bahan,
+                jumlah_beli: jumlahBeli,
+                total_biaya: biayaBeli,
+                supplier: supplier
+            }]);
+
+            // 2. Update stok bahan baku
+            const stokTerbaru = Number(targetBahan.stok_saat_ini) + jumlahBeli;
+            await supabaseClient.from('bahan_baku').update({ stok_saat_ini: stokTerbaru, updated_at: new Date() }).eq('id', bahanId);
+
+            e.target.reset();
+            alert(`Pembelian ${targetBahan.nama_bahan} berhasil dicatat dan stok diperbarui!`);
+            loadAllData();
+        }
+
+        // Jalankan saat halaman dibuka
+        loadAllData();
+    </script>
+</body>
+</html>
